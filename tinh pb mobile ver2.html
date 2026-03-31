@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Tính phủ bì cửa kéo & cửa cuốn</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    margin:0;
+    padding:20px;
+    background: linear-gradient(135deg,#667eea,#764ba2);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:20px;
+}
+.app {
+    background:#fff;
+    width:90%;
+    max-width:400px;
+    border-radius:20px;
+    padding:20px;
+    box-shadow:0 15px 40px rgba(0,0,0,0.3);
+}
+h2{text-align:center;margin-bottom:15px;}
+label{font-size:14px;margin-top:10px;display:block;}
+input,select{width:100%;padding:10px;margin-top:5px;border-radius:10px;border:1px solid #ddd;font-size:15px;}
+input:focus,select:focus{border-color:#667eea;box-shadow:0 0 5px #667eea;outline:none;}
+button{width:100%;padding:12px;margin-top:15px;border:none;border-radius:12px;background:linear-gradient(135deg,#ff7e5f,#feb47b);color:white;font-size:16px;cursor:pointer;transition:0.3s;}
+button:hover{transform:scale(1.05);}
+.result{margin-top:15px;padding:15px;border-radius:12px;background:#f7f9fc;white-space:pre-line;font-size:30px;font-weight:bold;color:#2c3e50;}
+.history{margin-top:20px;font-size:14px;max-height:200px;overflow-y:auto;background:#eef2f7;border-radius:10px;padding:10px;}
+.history h3{margin-top:0;font-size:16px;text-align:center;}
+.history-item{margin-bottom:10px;border-bottom:1px dashed #ccc;padding-bottom:5px;}
+</style>
+</head>
+<body>
+
+<div class="app">
+    <h2>📏 Cửa kéo</h2>
+    <label>Số cánh</label>
+    <select id="socanh">
+        <option value="2">Cửa 2 cánh</option>
+        <option value="1">Cửa 1 cánh</option>
+    </select>
+    <label>Kiểu cửa</label>
+    <select id="kieucua">
+        <option value="giaube">Giấu bệ</option>
+        <option value="binhthuong">Bình thường</option>
+    </select>
+    <label>Chiều cao lọt lòng (cm)</label>
+    <input type="number" id="cao">
+    <label>Chiều ngang lọt lòng (cm)</label>
+    <input type="number" id="ngang">
+    <button id="btnKeo">Tính Cửa Kéo</button>
+    <div class="result" id="ketquaKeo">Kết quả sẽ hiển thị ở đây...</div>
+    <div class="history" id="historyKeo"><h3>Lịch sử Cửa Kéo</h3></div>
+</div>
+
+<div class="app">
+    <h2>📏 Cửa cuốn</h2>
+    <label>Loại cửa cuốn</label>
+    <select id="loaicuon">
+        <option value="dailoan">Cửa Cuốn Đài Loan / Úc</option>
+        <option value="duc">Cửa Cuốn Công Nghệ Đức</option>
+    </select>
+    <label>Loại rây</label>
+    <select id="loairay">
+        <option value="7_5">Rây 7.5cm</option>
+        <option value="10">Rây 10cm</option>
+    </select>
+    <label>Chiều cao lọt lòng (cm)</label>
+    <input type="number" id="caoCuon">
+    <label>Chiều ngang lọt lòng (cm)</label>
+    <input type="number" id="ngangCuon">
+    <button id="btnCuon">Tính Cửa Cuốn</button>
+    <div class="result" id="ketquaCuon">Kết quả sẽ hiển thị ở đây...</div>
+    <div class="history" id="historyCuon"><h3>Lịch sử Cửa Cuốn</h3></div>
+</div>
+
+<script>
+let sttKeo=0, sttCuon=0;
+
+function tinhKeo(){
+    let socanh=document.getElementById("socanh").value;
+    let kieu=document.getElementById("kieucua").value;
+    let cao=parseFloat(document.getElementById("cao").value);
+    let ngang=parseFloat(document.getElementById("ngang").value);
+    if(isNaN(cao)||isNaN(ngang)){document.getElementById("ketquaKeo").innerText="⚠️ Nhập đầy đủ dữ liệu!";return;}
+    let cao_pb=cao+10;
+    let ngang_pb=(kieu==="giaube")?ngang*1.4:(ngang*4)/3;
+    let ray_mang=ngang_pb;
+    let cua_chuan=(socanh=="2")?((ngang_pb%20===0)?ngang_pb:Math.floor(ngang_pb/20)*20):Math.floor(ngang_pb/10)*10;
+    cao_pb=Math.round(cao_pb);ngang_pb=Math.round(ngang_pb);cua_chuan=Math.round(cua_chuan);ray_mang=Math.round(ray_mang);
+    let resultText="📐 Cao phủ bì: "+cao_pb+" cm\n📏 Ngang phủ bì: "+ngang_pb+" cm\n🚪 Cửa chuẩn: "+cua_chuan+" cm\n🧱 Rây máng: "+ray_mang+" cm";
+    document.getElementById("ketquaKeo").innerText=resultText;
+    sttKeo++;
+    let item=document.createElement("div");item.className="history-item";item.innerText=sttKeo+". "+resultText.replace(/\n/g," | ");
+    document.getElementById("historyKeo").appendChild(item);
+}
+
+function tinhCuon(){
+    let ray=document.getElementById("loairay").value;
+    let cao=parseFloat(document.getElementById("caoCuon").value);
+    let ngang=parseFloat(document.getElementById("ngangCuon").value);
+    if(isNaN(cao)||isNaN(ngang)){document.getElementById("ketquaCuon").innerText="⚠️ Nhập đầy đủ dữ liệu!";return;}
+    let cao_pb=(cao<250)?cao+50:(cao<=400?cao+60:cao+70);
+    let ngang_pb=ngang+(ray==="7_5"?15:20);
+    let cua_chuan=Math.round(ngang_pb);
+    let ray_mang=Math.round(ngang_pb);
+    cao_pb=Math.round(cao_pb);ngang_pb=Math.round(ngang_pb);
+    let resultText="📐 Cao phủ bì: "+cao_pb+" cm\n📏 Ngang phủ bì: "+ngang_pb+" cm\n🚪 Cửa chuẩn: "+cua_chuan+" cm\n🧱 Rây máng: "+ray_mang+" cm";
+    document.getElementById("ketquaCuon").innerText=resultText;
+    sttCuon++;
+    let item=document.createElement("div");item.className="history-item";item.innerText=sttCuon+". "+resultText.replace(/\n/g," | ");
+    document.getElementById("historyCuon").appendChild(item);
+}
+
+window.addEventListener('DOMContentLoaded',function(){
+    document.getElementById('btnKeo').addEventListener('click',tinhKeo);
+    document.getElementById('btnCuon').addEventListener('click',tinhCuon);
+});
+</script>
+</body>
+</html>
